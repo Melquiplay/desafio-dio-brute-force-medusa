@@ -1,6 +1,3 @@
-# desafio-dio-brute-force-medusa
-Documentação do desafio prático de ataque de força bruta com Medusa e Kali Linux (Bootcamp Santander Cibersegurança - DIO)
-
 # Simulação de Ataque de Força Bruta com Medusa e Kali Linux
 
 Documentação prática dos testes de segurança realizados em ambiente controlado utilizando VirtualBox, Kali Linux, Metasploitable 2 e a ferramenta Medusa. Os testes abrangem força bruta em FTP, automação em formulário web (DVWA) e password spraying em SMB com enumeração de usuários.
