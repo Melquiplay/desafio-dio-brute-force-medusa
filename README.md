@@ -1,25 +1,25 @@
-# Simulação de Ataque de Força Bruta com Medusa e Kali Linux
+# Simulação de Teste de Autenticação com Medusa e Kali Linux
 
-Documentação prática dos testes de segurança realizados em ambiente controlado utilizando VirtualBox, Kali Linux, Metasploitable 2 e a ferramenta Medusa. Os testes abrangem força bruta em FTP, automação em formulário web (DVWA) e password spraying em SMB com enumeração de usuários.
+Documentação prática dos testes de segurança realizados em ambiente controlado utilizando VirtualBox, Kali Linux, Metasploitable 2 e a ferramenta Medusa. Os testes abrangem verificação de credenciais em FTP, automação em formulário web (DVWA) e password spraying em SMB com enumeração de usuários.
 
-Todos os procedimentos abaixo foram executados exclusivamente em laboratório isolado (rede Host-Only), para fins de estudo em cibersegurança. As capturas de tela dos testes estão disponíveis na pasta `/images` deste repositório.
+Todos os procedimentos abaixo foram executados exclusivamente em laboratório isolado (rede Host-Only), para fins de estudo em cibersegurança. Se houver capturas de tela no repositório, elas ficam na pasta `/images` (caso contrário, este documento serve como registro principal).
 
 ## Descrição do Desafio
 
 - Configurar o ambiente: duas VMs (Kali Linux e Metasploitable 2) no VirtualBox com rede interna (host-only).
-- Executar ataques simulados: força bruta em FTP, automação de tentativas em formulário web (DVWA) e password spraying em SMB com enumeração de usuários.
+- Executar testes simulados: verificação em FTP, automação de tentativas em formulário web (DVWA) e password spraying em SMB com enumeração de usuários.
 - Documentar os testes: wordlists simples, comandos utilizados, validação de acessos e recomendações de mitigação.
 
 ## 1. Configuração do Ambiente
 
 Iniciei com o download e a instalação do VirtualBox. Em seguida, instalei duas máquinas virtuais:
 
-- Kali Linux (`kali-linux-2026.3-virtualbox-amd64`), uma distribuição já preparada com diversas ferramentas úteis para a área de segurança e pentest.
+- Kali Linux (`kali-linux-2026.3-virtualbox-amd64`), uma distribuição já preparada com diversas ferramentas úteis para a área de segurança e testes.
 - Metasploitable 2, uma máquina virtual Linux baseada no Ubuntu, propositalmente cheia de falhas de segurança para uso em estudos.
 
 Logo após a instalação, criei um snapshot em ambas as máquinas para garantir um ponto de restauração caso precisasse voltar ao estado inicial.
 
-Para que o Kali Linux conseguisse enxergar a máquina vulnerável, alterei a configuração de rede das duas VMs. Cliquei com o botão direito em cada máquina virtual, fui em Configurações > Expert > Rede e troquei o modo da placa de rede de "NAT" para "Placa de rede exclusiva de hospedeiro (host-only)".
+Para que o Kali Linux conseguisse enxergar a máquina vulnerável, alterei o adaptador de rede das duas VMs no VirtualBox para o modo *Host-Only* (rede exclusiva de hospedeiro), substituindo o modo NAT padrão.
 
 ### Verificação de conectividade
 
@@ -41,7 +41,7 @@ Obtive retorno positivo nos 3 pacotes enviados (0% de perda), confirmando que o 
 
 ## 2. Enumeração de Serviços com Nmap
 
-Antes de iniciar os testes de força bruta em FTP, fiz a enumeração para descobrir quais serviços estavam disponíveis no alvo usando o Nmap:
+Antes de iniciar os testes de autenticação em FTP, fiz a enumeração para descobrir quais serviços estavam disponíveis no alvo usando o Nmap:
 
 ```bash
 nmap -sV -p 21,22,80,445,139 192.168.56.103
@@ -58,7 +58,7 @@ O retorno mostrou as portas abertas e suas respectivas versões:
 
 Saber a versão específica de cada serviço aumenta o risco de vulnerabilidade, porque facilita identificar falhas conhecidas daquela versão.
 
-## 3. Força Bruta em FTP
+## 3. Teste de Autenticação em FTP
 
 Primeiro, confirmei que o serviço FTP estava ativo e respondendo:
 
@@ -66,7 +66,7 @@ Primeiro, confirmei que o serviço FTP estava ativo e respondendo:
 ftp 192.168.56.103
 ```
 
-Depois de obter o retorno do servidor, criei duas wordlists simples com possíveis usuários e senhas:
+Depois de obter o retorno do servidor, criei duas wordlists simples com possíveis usuários e senhas de laboratório:
 
 ```bash
 echo -e "user\nmsfadmin\nroot" > users.txt
@@ -79,7 +79,7 @@ Em seguida, rodei o Medusa apontando para o IP do Metasploitable 2, passando os 
 medusa -h 192.168.56.103 -U users.txt -P pass.txt -M ftp -t 6
 ```
 
-O Medusa testa as combinações e informa quando encontra um par válido. Com as credenciais descobertas, voltei ao comando anterior para validar o acesso:
+O Medusa testa as combinações e informa quando encontra um par válido. Com as credenciais de teste encontradas (`msfadmin` / `msfadmin`), voltei ao comando anterior para validar o acesso:
 
 ```bash
 ftp 192.168.56.103
@@ -122,7 +122,7 @@ enum4linux -a 192.168.56.103 | tee enum4_output.txt
 
 O parâmetro `-a` ativa todas as técnicas de enumeração, e o `tee enum4_output.txt` salva a saída no arquivo enquanto mostra o resultado no terminal.
 
-### Wordlists e ataque com Medusa
+### Wordlists e verificação com Medusa
 
 Com os usuários encontrados, criei as listas específicas para o teste em SMB:
 
@@ -137,7 +137,7 @@ Em seguida, executei o Medusa com o módulo `smbnt`:
 medusa -h 192.168.56.103 -U smb_users.txt -P senhas_spray.txt -M smbnt -t 2 -T 50
 ```
 
-A ferramenta encontrou uma combinação válida para o usuário `msfadmin` com a senha `msfadmin` (`SUCCESS (ADMIN$ - Access Allowed)`).
+A ferramenta identificou uma combinação válida de laboratório para o usuário `msfadmin` (`SUCCESS (ADMIN$ - Access Allowed)`).
 
 ### Validação do acesso
 
