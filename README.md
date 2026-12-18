@@ -2,7 +2,7 @@
 
 Documentação prática dos testes de segurança realizados em ambiente controlado utilizando VirtualBox, Kali Linux, Metasploitable 2 e a ferramenta Medusa. Os testes abrangem verificação de credenciais em FTP, automação em formulário web (DVWA) e password spraying em SMB com enumeração de usuários.
 
-Todos os procedimentos abaixo foram executados exclusivamente em laboratório isolado (rede Host-Only), para fins de estudo em cibersegurança. Se houver capturas de tela no repositório, elas ficam na pasta `/images` (caso contrário, este documento serve como registro principal).
+Todos os procedimentos abaixo foram executados exclusivamente em laboratório isolado (rede Host-Only), para fins de estudo em cibersegurança.
 
 ## Descrição do Desafio
 
